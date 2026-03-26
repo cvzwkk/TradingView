@@ -1,0 +1,349 @@
+//@version=5
+indicator(title="Tracer", shorttitle="Tracer", overlay=true, timeframe="", timeframe_gaps=true)
+// **************************************************************************** INPUT T3 TILLSON FIBONACCI
+offsett31 = input(85, "T3 Offset fibo", group="1 - T3 Fibonacci")
+alength12 = input(15, "T3 Length fibo", group="1 - T3 Fibonacci")
+aa12 = input(0.2618, "Volume Factor fibo", group="1 - T3 Fibonacci")
+offsett32 = input(152, "T3 Offset fibo", group="2 - T3 Fibonacci")
+zlength12 = input(25, "T3 Length fibo", group="2 - T3 Fibonacci")
+za12 = input(0.2618, "Volume Factor fibo", group="2 - T3 Fibonacci")
+offsett33 = input(17, "T3 Offset fibo", group="3 - T3 Fibonacci")
+blength12 = input(6, "T3 Length fibo", group="3 - T3 Fibonacci")
+ba12 = input(0.678, "Volume Factor fibo", group="3 - T3 Fibonacci")
+// **************************************************************************** INPUT moving average
+len = input.int(21, minval=1, title="Length", group="ma-1")
+len2 = input.int(21, minval=1, title="Length", group="ma-2")
+src = input(open, title="Source", group="ma-1")
+src2 = input(open, title="Source", group="ma-2")
+offset = input.int(title="Offset", defval=5, minval=-500, maxval=4999, group="ma-1")
+offset2 = input.int(title="Offset", defval=5, minval=-500, maxval=4999, group="ma-2")
+out = ta.sma(src, len)
+out2 = ta.sma(src2, len2)
+ma(source, length, type) =>
+    switch type
+        "SMA" => ta.sma(source, length)
+        "EMA" => ta.ema(source, length)
+        "SMMA (RMA)" => ta.rma(source, length)
+        "WMA" => ta.wma(source, length)
+        "VWMA" => ta.vwma(source, length)
+typeMA = input.string(title = "Method", defval = "VWMA", options=["SMA", "EMA", "SMMA (RMA)", "WMA", "VWMA"], group="Smoothing")
+typeMA2 = input.string(title = "Method", defval = "VWMA", options=["SMA", "EMA", "SMMA (RMA)", "WMA", "VWMA"], group="Smoothing")
+smoothingLength = input.int(title = "Length", defval = 8, minval = 1, maxval = 4999, group="Smoothing")
+smoothingLength2 = input.int(title = "Length", defval = 100, minval = 1, maxval = 4999, group="Smoothing")
+smoothingLine = ma(out, smoothingLength, typeMA)
+smoothingLine2 = ma(out2, smoothingLength2, typeMA2)
+// **************************************************************************** INPUT OTT
+ottturn = input.bool(true, title="On/Off", group="OTT-1")
+ottsrc = input(open, title="Source", group="OTT-1")
+ottsrc2 = input(open, title="Source", group="OTT-2")
+ottsrc3 = input(open, title="Source", group="OTT-3")
+ottsrc4 = input(open, title="Source", group="OTT-4")
+ottsrc5 = input(open, title="Source", group="OTT-5")
+ottsrc6 = input(open, title="Source", group="OTT-6")
+ottsrc7 = input(open, title="Source", group="OTT-7")
+length=input.int(1, "OTT Period", minval=1, group="OTT-1")
+length2=input.int(1, "OTT Period", minval=1, group="OTT-2")
+length3=input.int(1, "OTT Period", minval=1, group="OTT-3")
+length4=input.int(1, "OTT Period", minval=1, group="OTT-4")
+length5=input.int(1, "OTT Period", minval=1, group="OTT-5")
+length6=input.int(1, "OTT Period", minval=1, group="OTT-6")
+length7=input.int(1, "OTT Period", minval=1, group="OTT-7")
+percent=input.float(1.568, "OTT Percent", step=0.1, minval=0, group="OTT-1")
+percent2=input.float(4.176, "OTT Percent", step=0.1, minval=0, group="OTT-2")
+percent3=input.float(10.7, "OTT Percent", step=0.1, minval=0, group="OTT-3")
+percent4=input.float(4.176, "OTT Percent", step=0.1, minval=0, group="OTT-4")
+percent5=input.float(5.176, "OTT Percent", step=0.1, minval=0, group="OTT-5")
+percent6=input.float(6.176, "OTT Percent", step=0.1, minval=0, group="OTT-6")
+percent7=input.float(7.177, "OTT Percent", step=0.1, minval=0, group="OTT-7")
+ottoffset1=input.int(7, "OTT Offset", minval=-500, group="OTT-1")
+ottoffset2=input.int(7, "OTT Offset", minval=-500, group="OTT-2")
+ottoffset3=input.int(7, "OTT Offset", minval=-500, group="OTT-3")
+ottoffset4=input.int(7, "OTT Offset", minval=-500, group="OTT-4")
+ottoffset5=input.int(7, "OTT Offset", minval=-500, group="OTT-5")
+ottoffset6=input.int(7, "OTT Offset", minval=-500, group="OTT-6")
+ottoffset7=input.int(7, "OTT Offset", minval=-500, group="OTT-7")
+mav = input.string(title="Moving Average Type", defval="ZLEMA", options=["SMA", "EMA", "WMA", "TMA", "VAR", "WWMA", "ZLEMA", "TSF"], group="OTT-1")
+mav2 = input.string(title="Moving Average Type", defval="ZLEMA2", group="OTT-2")
+mav3 = input.string(title="Moving Average Type", defval="ZLEMA3", group="OTT-3")
+mav4 = input.string(title="Moving Average Type", defval="ZLEMA4", group="OTT-4")
+mav5 = input.string(title="Moving Average Type", defval="ZLEMA5", group="OTT-5")
+mav6 = input.string(title="Moving Average Type", defval="ZLEMA6", group="OTT-6")
+mav7 = input.string(title="Moving Average Type", defval="ZLEMA7", group="OTT-7")
+// ****************************************************************************
+Var_Func(ottsrc,length)=>
+    valpha=2/(length+1)
+    vud1=ottsrc>ottsrc[1] ? ottsrc-ottsrc[1] : 0
+    vdd1=ottsrc<ottsrc[1] ? ottsrc[1]-ottsrc : 0
+    vUD=math.sum(vud1,9)
+    vDD=math.sum(vdd1,9)
+    vCMO=nz((vUD-vDD)/(vUD+vDD))
+    VAR=0.0
+    VAR:=nz(valpha*math.abs(vCMO)*ottsrc)+(1-valpha*math.abs(vCMO))*nz(VAR[1])
+VAR=Var_Func(ottsrc,length)
+Wwma_Func(ottsrc,length)=>
+    wwalpha = 1/ length
+    WWMA = 0.0
+    WWMA := wwalpha*src + (1-wwalpha)*nz(WWMA[1])
+WWMA=Wwma_Func(ottsrc,length)
+Zlema_Func(ottsrc,length)=>
+    zxLag = length/2==math.round(length/2) ? length/2 : (length - 1) / 2
+    zxEMAData = (ottsrc + (ottsrc - ottsrc[zxLag]))
+    ZLEMA = ta.ema(zxEMAData, length)
+ZLEMA=Zlema_Func(ottsrc,length)
+Tsf_Func(ottsrc,length)=>
+    lrc = ta.linreg(ottsrc, length, 0)
+    lrc1 = ta.linreg(ottsrc,length,1)
+    lrs = (lrc-lrc1)
+    TSF = ta.linreg(ottsrc, length, 0)+lrs
+TSF=Tsf_Func(ottsrc,length)
+getMA(ottsrc, length) =>
+    ma = 0.0
+    if mav == "SMA"
+        ma := ta.sma(ottsrc, length)
+        ma
+    if mav == "EMA"
+        ma := ta.ema(ottsrc, length)
+        ma
+    if mav == "WMA"
+        ma := ta.wma(ottsrc, length)
+        ma
+    if mav == "TMA"
+        ma := ta.sma(ta.sma(ottsrc, math.ceil(length / 2)), math.floor(length / 2) + 1)
+        ma
+    if mav == "VAR"
+        ma := VAR
+        ma
+    if mav == "WWMA"
+        ma := WWMA
+        ma
+    if mav == "ZLEMA"
+        ma := ZLEMA
+        ma
+    if mav == "TSF"
+        ma := TSF
+        ma
+    ma
+// OTT 2
+Zlema_Func2(ottsrc2,length2)=>
+    zxLag = length2/2==math.round(length2/2) ? length2/2 : (length2 - 1) / 2
+    zxEMAData2 = (ottsrc2 + (ottsrc2 - ottsrc2[zxLag]))
+    ZLEMA2 = ta.ema(zxEMAData2, length2)
+ZLEMA2=Zlema_Func2(ottsrc2,length2)
+getMA2(ottsrc2, length2) =>
+    ma = 0.0
+    if mav2 == "ZLEMA2"
+        ma := ZLEMA2
+        ma
+    ma
+// OTT3
+Zlema_Func3(ottsrc3,length3)=>
+    zxLag = length3/2==math.round(length3/2) ? length3/2 : (length3 - 1) / 2
+    zxEMAData3 = (ottsrc3 + (ottsrc3 - ottsrc3[zxLag]))
+    ZLEMA3 = ta.ema(zxEMAData3, length3)
+ZLEMA3=Zlema_Func3(ottsrc3,length3)
+getMA3(ottsrc3, length3) =>
+    ma = 0.0
+    if mav3 == "ZLEMA3"
+        ma := ZLEMA3
+        ma
+    ma
+// OTT4
+Zlema_Func4(ottsrc4,length4)=>
+    zxLag = length4/2==math.round(length4/2) ? length4/2 : (length4 - 1) / 2
+    zxEMAData4 = (ottsrc4 + (ottsrc4 - ottsrc4[zxLag]))
+    ZLEMA4 = ta.ema(zxEMAData4, length4)
+ZLEMA4=Zlema_Func4(ottsrc4,length4)
+getMA4(ottsrc4, length4) =>
+    ma = 0.0
+    if mav4 == "ZLEMA4"
+        ma := ZLEMA4
+        ma
+    ma
+// OTT 5
+Zlema_Func5(ottsrc5,length5)=>
+    zxLag = length5/2==math.round(length5/2) ? length5/2 : (length5 - 1) / 2
+    zxEMAData5 = (ottsrc5 + (ottsrc5 - ottsrc5[zxLag]))
+    ZLEMA5 = ta.ema(zxEMAData5, length5)
+ZLEMA5=Zlema_Func5(ottsrc5,length5)
+getMA5(ottsrc5, length5) =>
+    ma = 0.0
+    if mav5 == "ZLEMA5"
+        ma := ZLEMA5
+        ma
+    ma    
+// OTT6
+Zlema_Func6(ottsrc6,length6)=>
+    zxLag = length6/2==math.round(length6/2) ? length6/2 : (length6 - 1) / 2
+    zxEMAData6 = (ottsrc6 + (ottsrc6 - ottsrc6[zxLag]))
+    ZLEMA6 = ta.ema(zxEMAData6, length6)
+ZLEMA6=Zlema_Func6(ottsrc6,length6)
+getMA6(ottsrc6, length6) =>
+    ma = 0.0
+    if mav6 == "ZLEMA6"
+        ma := ZLEMA6
+        ma
+    ma
+// OTT7
+Zlema_Func7(ottsrc7,length7)=>
+    zxLag = length7/2==math.round(length7/2) ? length7/2 : (length7 - 1) / 2
+    zxEMAData7 = (ottsrc7 + (ottsrc7 - ottsrc7[zxLag]))
+    ZLEMA7 = ta.ema(zxEMAData7, length7)
+ZLEMA7=Zlema_Func7(ottsrc7,length7)
+getMA7(ottsrc7, length7) =>
+    ma = 0.0
+    if mav7 == "ZLEMA7"
+        ma := ZLEMA7
+        ma
+    ma
+MAvg=getMA(ottsrc, length)
+MAvg2=getMA2(ottsrc2, length2)
+MAvg3=getMA3(ottsrc3, length3)
+MAvg4=getMA4(ottsrc4, length4)
+MAvg5=getMA5(ottsrc5, length5)
+MAvg6=getMA6(ottsrc6, length6)
+MAvg7=getMA7(ottsrc7, length7)
+fark=MAvg*percent*0.01
+fark2=MAvg2*percent2*0.01
+fark3=MAvg3*percent3*0.01
+fark4=MAvg4*percent4*0.01
+fark5=MAvg5*percent5*0.01
+fark6=MAvg6*percent6*0.01
+fark7=MAvg7*percent7*0.01
+longStop = MAvg - fark
+longStop2 = MAvg2 - fark2
+longStop3 = MAvg3 - fark3
+longStop4 = MAvg4 - fark4
+longStop5 = MAvg5 - fark5
+longStop6 = MAvg6 - fark6
+longStop7 = MAvg7 - fark7
+longStopPrev = nz(longStop[1], longStop)
+longStopPrev2 = nz(longStop2[1], longStop2)
+longStopPrev3 = nz(longStop3[1], longStop3)
+longStopPrev4 = nz(longStop4[1], longStop4)
+longStopPrev5 = nz(longStop5[1], longStop5)
+longStopPrev6 = nz(longStop6[1], longStop6)
+longStopPrev7 = nz(longStop7[1], longStop7)
+longStop := MAvg > longStopPrev ? math.max(longStop, longStopPrev) : longStop
+longStop2 := MAvg2 > longStopPrev2 ? math.max(longStop2, longStopPrev2) : longStop2
+longStop3 := MAvg3 > longStopPrev3 ? math.max(longStop3, longStopPrev3) : longStop3
+longStop4 := MAvg4 > longStopPrev4 ? math.max(longStop4, longStopPrev4) : longStop4
+longStop5 := MAvg5 > longStopPrev5 ? math.max(longStop5, longStopPrev5) : longStop5
+longStop6 := MAvg6 > longStopPrev6 ? math.max(longStop6, longStopPrev6) : longStop6
+longStop7 := MAvg7 > longStopPrev7 ? math.max(longStop7, longStopPrev7) : longStop7
+shortStop =  MAvg + fark
+shortStop2 =  MAvg2 + fark2
+shortStop3 =  MAvg3 + fark3
+shortStop4 =  MAvg4 + fark4
+shortStop5 =  MAvg5 + fark5
+shortStop6 =  MAvg6 + fark6
+shortStop7 =  MAvg7 + fark7
+shortStopPrev = nz(shortStop[1], shortStop)
+shortStopPrev2 = nz(shortStop2[1], shortStop2)
+shortStopPrev3 = nz(shortStop3[1], shortStop3)
+shortStopPrev4 = nz(shortStop4[1], shortStop4)
+shortStopPrev5 = nz(shortStop5[1], shortStop5)
+shortStopPrev6 = nz(shortStop6[1], shortStop6)
+shortStopPrev7 = nz(shortStop7[1], shortStop7)
+shortStop := MAvg < shortStopPrev ? math.min(shortStop, shortStopPrev) : shortStop
+shortStop2 := MAvg2 < shortStopPrev2 ? math.min(shortStop2, shortStopPrev2) : shortStop2
+shortStop3 := MAvg3 < shortStopPrev3 ? math.min(shortStop3, shortStopPrev3) : shortStop3
+shortStop4 := MAvg4 < shortStopPrev4 ? math.min(shortStop4, shortStopPrev4) : shortStop4
+shortStop5 := MAvg5 < shortStopPrev5 ? math.min(shortStop5, shortStopPrev5) : shortStop5
+shortStop6 := MAvg6 < shortStopPrev6 ? math.min(shortStop6, shortStopPrev6) : shortStop6
+shortStop7 := MAvg7 < shortStopPrev7 ? math.min(shortStop7, shortStopPrev7) : shortStop7
+dir = 1
+dir2 = 1
+dir3 = 1
+dir4 = 1
+dir5 = 1
+dir6 = 1
+dir7 = 1
+dir := nz(dir[1], dir)
+dir2 := nz(dir2[1], dir2)
+dir3 := nz(dir3[1], dir3)
+dir4 := nz(dir4[1], dir4)
+dir5 := nz(dir5[1], dir5)
+dir6 := nz(dir6[1], dir6)
+dir7 := nz(dir7[1], dir7)
+dir := dir == -1 and MAvg > shortStopPrev ? 1 : dir == 1 and MAvg < longStopPrev ? -1 : dir
+dir2 := dir2 == -1 and MAvg2 > shortStopPrev2 ? 1 : dir2 == 1 and MAvg2 < longStopPrev2 ? -1 : dir2
+dir3 := dir3 == -1 and MAvg3 > shortStopPrev3 ? 1 : dir3 == 1 and MAvg3 < longStopPrev3 ? -1 : dir3
+dir4 := dir4 == -1 and MAvg4 > shortStopPrev4 ? 1 : dir4 == 1 and MAvg4 < longStopPrev4 ? -1 : dir4
+dir5 := dir5 == -1 and MAvg5 > shortStopPrev5 ? 1 : dir5 == 1 and MAvg5 < longStopPrev5 ? -1 : dir5
+dir6 := dir6 == -1 and MAvg6 > shortStopPrev6 ? 1 : dir6 == 1 and MAvg6 < longStopPrev6 ? -1 : dir6
+dir7 := dir7 == -1 and MAvg7 > shortStopPrev7 ? 1 : dir7 == 1 and MAvg7 < longStopPrev7 ? -1 : dir7
+MT = dir==1 ? longStop: shortStop
+MT2 = dir2==1 ? longStop2: shortStop2
+MT3 = dir3==1 ? longStop3: shortStop3
+MT4 = dir4==1 ? longStop4: shortStop4
+MT5 = dir5==1 ? longStop5: shortStop5
+MT6 = dir6==1 ? longStop6: shortStop6
+MT7 = dir7==1 ? longStop7: shortStop7
+OTT=MAvg>MT ? MT*(200+percent)/200 : MT*(200-percent)/200
+OTT2=MAvg2>MT2 ? MT2*(200+percent2)/200 : MT2*(200-percent2)/200
+OTT3=MAvg3>MT3 ? MT3*(200+percent3)/200 : MT3*(200-percent3)/200
+OTT4=MAvg4>MT4 ? MT4*(200+percent4)/200 : MT4*(200-percent4)/200
+OTT5=MAvg5>MT5 ? MT5*(200+percent5)/200 : MT5*(200-percent5)/200
+OTT6=MAvg6>MT6 ? MT6*(200+percent6)/200 : MT6*(200-percent6)/200
+OTT7=MAvg7>MT7 ? MT7*(200+percent7)/200 : MT7*(200-percent7)/200
+// **************************************************************************** T3 TILLSON
+ze12 = ta.ema((high + low + 2 * close) / 4, zlength12)
+ae12 = ta.ema((high + low + 2 * close) / 4, alength12)
+be12 = ta.ema((high + low + 2 * close) / 4, blength12)
+ze22 = ta.ema(ze12, zlength12)
+ze32 = ta.ema(ze22, zlength12)
+ze42 = ta.ema(ze32, zlength12)
+ze52 = ta.ema(ze42, zlength12)
+ze62 = ta.ema(ze52, zlength12)
+ae22 = ta.ema(ae12, alength12)
+ae32 = ta.ema(ae22, alength12)
+ae42 = ta.ema(ae32, alength12)
+ae52 = ta.ema(ae42, alength12)
+ae62 = ta.ema(ae52, alength12)
+be22 = ta.ema(be12, blength12)
+be32 = ta.ema(be22, blength12)
+be42 = ta.ema(be32, blength12)
+be52 = ta.ema(be42, blength12)
+be62 = ta.ema(be52, blength12)
+zc12 = -za12 * za12 * za12
+zc22 = 3 * za12 * za12 + 3 * za12 * za12 * za12
+zc32 = -6 * za12 * za12 - 3 * za12 - 3 * za12 * za12 * za12
+zc42 = 1 + 3 * za12 + za12 * za12 * za12 + 3 * za12 * za12
+zT32 = zc12 * ze62 + zc22 * ze52 + zc32 * ze42 + zc42 * ze32
+zcol12 = zT32 > zT32[1]
+zcol32 = zT32 < zT32[1]
+ac12 = -aa12 * aa12 * aa12
+ac22 = 3 * aa12 * aa12 + 3 * aa12 * aa12 * aa12
+ac32 = -6 * aa12 * aa12 - 3 * aa12 - 3 * aa12 * aa12 * aa12
+ac42 = 1 + 3 * aa12 + aa12 * aa12 * aa12 + 3 * aa12 * aa12
+aT32 = ac12 * ae62 + ac22 * ae52 + ac32 * ae42 + ac42 * ae32
+acol12 = aT32 > aT32[1]
+acol32 = aT32 < aT32[1]
+bc12 = -ba12 * ba12 * ba12
+bc22 = 3 * ba12 * ba12 + 3 * ba12 * ba12 * ba12
+bc32 = -6 * ba12 * ba12 - 3 * ba12 - 3 * ba12 * ba12 * ba12
+bc42 = 1 + 3 * ba12 + ba12 * ba12 * ba12 + 3 * ba12 * ba12
+bT32 = bc12 * be62 + bc22 * be52 + bc32 * be42 + bc42 * be32
+bcol12 = bT32 > bT32[1]
+bcol32 = bT32 < bT32[1]
+colorrx = #7300ff
+colorbl = #00d4ff
+colorpk = #ff0096
+zcolor2 = zcol12 ? colorrx : zcol32 ? colorrx : color.yellow
+acolor2 = acol12 ? colorbl : acol32 ? colorbl : color.yellow
+bcolor2 = bcol12 ? colorpk : bcol32 ? colorpk : color.yellow
+// **************************************************************************** PLOTS
+plot(aT32 ? aT32 : na, color=acolor2, linewidth=1, title="T3fibo 1", offset=offsett31)
+plot(zT32 ? zT32 : na, color=zcolor2, linewidth=1, title="T3fibo 2", offset=offsett32)
+plot(bT32 ? bT32 : na, color=bcolor2, linewidth=1, title="T3fibo 3", offset=offsett33)
+plot(smoothingLine, title="Smoothing Line", color=#ff7f00, offset=offset, display=display.none)
+plot(smoothingLine2, title="Smoothing Line", color=#ff7f00, offset=offset2, display=display.none)
+plot(out2, color=color.blue, title="MA", offset=offset2)
+plot(out, color=color.blue, title="MA", offset=offset)
+pALL=plot(nz(OTT[2]), color=color.yellow, linewidth=1, title="OTT", offset=ottoffset1)
+pALL2=plot(nz(OTT2[2]), color=color.white, linewidth=1, title="OTT2", offset=ottoffset2)
+pALL3=plot(nz(OTT3[2]), color=color.yellow, linewidth=1, title="OTT3", offset=ottoffset3)
+pALL4=plot(nz(OTT4[2]), color=color.aqua, linewidth=2, title="OTT4", offset=ottoffset4)
+pALL5=plot(nz(OTT5[2]), color=color.aqua, linewidth=2, title="OTT5", offset=ottoffset5)
+pALL6=plot(nz(OTT6[2]), color=color.aqua, linewidth=2, title="OTT6", offset=ottoffset6)
+pALL7=plot(nz(OTT7[2]), color=color.aqua, linewidth=2, title="OTT7", offset=ottoffset7)
